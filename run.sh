@@ -1,5 +1,5 @@
 #!/bin/bash
-# KH AppForge v1.0 — one-command local run.
+# KH AppForge v1.1 — one-command local run.
 #   ./run.sh            -> http://127.0.0.1:8877
 #   PORT=9000 ./run.sh  -> custom port
 set -e

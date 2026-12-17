@@ -5,11 +5,10 @@ subtitle string and used for keyword template detection. Nothing from the
 user input is interpolated into generated source except through strict
 string escaping in the generators.
 """
-import hashlib
 import re
 
-VERSION = "1.0"
-VERSION_CODE = 1
+VERSION = "1.1"
+VERSION_CODE = 2
 
 TEMPLATES = {
     "tasks": {
@@ -83,9 +82,94 @@ def detect_template(description):
     return best
 
 
-def slug_package(app_name, description):
-    digest = hashlib.sha1((app_name + "|" + description).encode("utf-8")).hexdigest()[:10]
-    return "com.appforge.app" + digest
+WORD_MAP = {
+    "مهام": "tasks", "مهمة": "task", "قائمة": "list", "قوائم": "lists",
+    "عيادة": "clinic", "نسل": "nasl", "حجز": "booking", "حجوزات": "bookings",
+    "مواعيد": "appointments", "موعد": "appointment", "كشف": "checkup",
+    "استشارة": "consult", "مرضى": "patients", "مريض": "patient",
+    "حالات": "cases", "حالة": "case", "متابعة": "followup",
+    "ملاحظات": "notes", "ملاحظة": "note", "مذكرات": "diary", "يوميات": "diary",
+    "أفكار": "ideas", "فكرة": "idea",
+    "مصروفات": "expenses", "مصروفاتي": "expenses", "مصروف": "expense",
+    "حسابات": "accounts", "ميزانية": "budget", "فلوس": "money",
+    "فواتير": "invoices", "فاتورة": "invoice", "ديون": "debts",
+    "ادخار": "savings", "استثمار": "investment", "مبيعات": "sales",
+    "عادات": "habits", "عادة": "habit", "تتبع": "tracker", "يومي": "daily",
+    "يومية": "daily", "رياضة": "sport", "قراءة": "reading", "صلاة": "prayer",
+    "متجر": "store", "كتالوج": "catalog", "منتجات": "products", "منتج": "product",
+    "بيع": "sales", "أسعار": "prices", "مخزون": "inventory",
+    "تطبيق": "app", "إدارة": "management", "تنظيم": "organizer",
+    "خالد": "khaled", "صحة": "health", "خصوبة": "fertility", "حقن": "icsi",
+    "حمل": "pregnancy", "ولادة": "birth", "نساء": "women", "رجال": "men",
+    "أطفال": "kids", "أسرة": "family", "بيت": "home", "عمل": "work",
+    "مكتب": "office", "مدرسة": "school", "جامعة": "university",
+    "تعليم": "education", "لغة": "language", "ألماني": "german",
+    "إنجليزي": "english", "شطرنج": "chess", "سفر": "travel", "أكل": "food",
+    "وزن": "weight", "دايت": "diet", "دواء": "medicine", "أدوية": "medicine",
+    "تحاليل": "labs", "أشعة": "scan", "عميل": "client", "عملاء": "clients",
+    "جمال": "beauty", "شعر": "hair", "بشرة": "skin", "نوم": "sleep",
+    "ماء": "water", "قرآن": "quran", "أذكار": "adhkar", "تطبيقي": "my_app",
+}
+
+LETTER_MAP = {
+    "ا": "a", "أ": "a", "إ": "i", "آ": "a", "ب": "b", "ت": "t", "ث": "th",
+    "ج": "j", "ح": "h", "خ": "kh", "د": "d", "ذ": "z", "ر": "r", "ز": "z",
+    "س": "s", "ش": "sh", "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "a",
+    "غ": "gh", "ف": "f", "ق": "q", "ك": "k", "ل": "l", "م": "m", "ن": "n",
+    "ه": "h", "و": "w", "ي": "y", "ة": "a", "ى": "a", "ؤ": "w", "ئ": "y",
+    "ء": "", "ؤ": "w",
+}
+DIACRITICS = re.compile(r"[\u064b-\u0652\u0640]")
+RESERVED = {"class", "int", "double", "void", "final", "const", "new", "super",
+            "this", "true", "false", "null", "async", "await", "yield",
+            "switch", "case", "default", "enum", "extends", "import", "export"}
+
+
+def _word_slug(word):
+    word = DIACRITICS.sub("", word)
+    if word in WORD_MAP:
+        return WORD_MAP[word]
+    if word.startswith("ال") and word[2:] in WORD_MAP:
+        return WORD_MAP[word[2:]]
+    if word.endswith("ي") and word[:-1] in WORD_MAP:
+        return WORD_MAP[word[:-1]]
+    if word in ("دكتور", "الدكتور"):
+        return "doctor"
+    if re.fullmatch(r"[A-Za-z0-9]+", word):
+        return word.lower()
+    out = []
+    for ch in word:
+        if ch in LETTER_MAP:
+            out.append(LETTER_MAP[ch])
+        elif ch.isascii() and ch.isalnum():
+            out.append(ch.lower())
+    return "".join(out)
+
+
+def app_slug(app_name):
+    """Readable Dart/Android-safe slug, e.g. مهام عيادة نسل -> nasl_clinic_tasks.
+
+    Word order is reversed for Arabic names so the distinctive noun leads
+    (Arabic construct order puts the generic word first). English names
+    keep their order.
+    """
+    words = re.findall(r"[^\s\-_/.]+", app_name or "")
+    parts = [p for p in (_word_slug(w) for w in words) if p]
+    if any(re.search(r"[\u0600-\u06ff]", w) for w in words):
+        parts.reverse()
+    slug = "_".join(parts)
+    slug = re.sub(r"_+", "_", slug).strip("_")[:40].strip("_")
+    if not slug:
+        slug = "my_app"
+    if slug[0].isdigit():
+        slug = "app_" + slug
+    if slug in RESERVED:
+        slug += "_app"
+    return slug
+
+
+def slug_package(app_name, description=""):
+    return "com.kh." + app_slug(app_name)
 
 
 def analyze(name, description, template="auto", color=""):
@@ -102,6 +186,7 @@ def analyze(name, description, template="auto", color=""):
         "template": template,
         "template_label": tpl["label"],
         "color": color.upper(),
+        "slug": app_slug(name),
         "package": slug_package(name, description),
         "version_name": VERSION,
         "version_code": VERSION_CODE,

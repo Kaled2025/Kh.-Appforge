@@ -13,3 +13,6 @@ client/build/
 samples/*.apk
 samples/flutter-sample/_build_app/
 samples/flutter-sample/*.apk
+
+# Manual workflow paste copy (not pushed)
+flutter-build-v1.1.yml

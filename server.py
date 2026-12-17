@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""KH AppForge v1.0 — web server (Python stdlib only).
+"""KH AppForge v1.1 — web server (Python stdlib only).
 
 Run:  python3 server.py            (http://127.0.0.1:8765)
 Env:  HOST, PORT, APPFORGE_AI_KEY / APPFORGE_AI_BASE / APPFORGE_AI_MODEL,
-      APPFORGE_KS_PASS, APPFORGE_JAVA_HOME, APPFORGE_ANDROID_SDK
+      APPFORGE_RELEASE_KS_PASS, APPFORGE_JAVA_HOME, APPFORGE_ANDROID_SDK
 Engines: "instant" = native Java APK built here now; "flutter" = Flutter
 source zip for a Flutter worker/server; "both" = both artifacts.
 One build at a time (queue), per-build timeout in the builder.
@@ -17,7 +17,9 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from appforge import ai_client, builder, flutter_pkg, spec as spec_mod
+import base64
+
+from appforge import ai_client, builder, flutter_pkg, icon, spec as spec_mod
 
 ROOT = Path(__file__).resolve().parent
 BUILDS = ROOT / "data" / "builds"
@@ -69,8 +71,11 @@ def run_job(job):
         stage("planning")
         sp = spec_mod.analyze(job["name"], job["description"], job["template"], job["color"])
         job["spec"] = {k: sp[k] for k in ("app_name", "template", "template_label",
-                                          "color", "package", "version_name")}
-        log(f"القالب: {sp['template_label']} • الحزمة: {sp['package']} • الوضع: {ai_client.mode_label()}")
+                                          "color", "slug", "package", "version_name")}
+        job["spec"]["icon"] = ("data:image/png;base64,"
+                               + base64.b64encode(icon.preview_png(sp, 96)).decode())
+        log(f"الهوية: «{sp['app_name']}» • {sp['package']} • القالب: {sp['template_label']} "
+            f"• أيقونة مولّدة بلون {sp['color']} • الوضع: {ai_client.mode_label()}")
         stage("generating")
         if job["engine"] in ("flutter", "both"):
             zip_bytes, source = flutter_pkg.make_flutter_zip(sp, log)
@@ -129,8 +134,9 @@ pre{background:#0f1a16;color:#c9e8dc;border-radius:10px;padding:12px;overflow:au
 <div class="hero">
 <h1>KH AppForge — مصنع التطبيقات</h1>
 <p>اكتب فكرة تطبيقك، فيولّد النظام الكود ويبنيه بناءً حقيقيًا ويسلّمك ملف APK موقّع تثبّته وتشاركه — لا صفحة ويب.</p>
-<span class="badge">الإصدار v1.0</span><span class="badge" id="mode">…</span>
+<span class="badge">الإصدار v1.1</span><span class="badge" id="mode">…</span>
 <span class="badge">APK فوري: بناء هنا الآن</span><span class="badge">Flutter: مصدر + عامل خادم</span>
+<span class="badge">اسم وحزمة وأيقونة لكل تطبيق</span><span class="badge">توقيع إنتاج</span>
 </div>
 
 <div class="card">
@@ -167,8 +173,11 @@ async function refresh(){
   if(!list.length){box.innerHTML='<p class="small">لا بناءات بعد.</p>';return;}
   box.innerHTML=list.map(j=>`
    <div class="job">
-    <div><b>${esc(j.name)}</b> — <span class="stage ${j.stage}">${STAGES[j.stage]||j.stage}</span>
-    <span class="small">${j.spec?('• '+esc(j.spec.template_label)+' • '+esc(j.spec.package)):''}</span></div>
+    <div style="display:flex;gap:12px;align-items:center">
+    ${j.spec&&j.spec.icon?`<img src="${j.spec.icon}" width="52" height="52" style="border-radius:12px" alt="أيقونة التطبيق">`:''}
+    <div><b>${esc(j.spec?j.spec.app_name:j.name)}</b> — <span class="stage ${j.stage}">${STAGES[j.stage]||j.stage}</span>
+    <div class="small" dir="ltr" style="text-align:right">${j.spec?esc(j.spec.package):''}</div>
+    <div class="small">${j.spec?('قالب: '+esc(j.spec.template_label)+' • لون: '+esc(j.spec.color)+' • إصدار التطبيق v'+esc(j.spec.version_name)):''}</div></div></div>
     ${j.apk?`<a class="dl" href="/api/builds/${j.id}/apk">⬇ تحميل APK (${Math.round(j.apk_size/1024)} KB)</a>`:''}
     ${j.flutter_zip?`<a class="dl" href="/api/builds/${j.id}/flutter.zip">⬇ مصدر Flutter (zip)</a>`:''}
     ${j.code_source?`<div class="small">مصدر الكود: ${esc(j.code_source)}</div>`:''}

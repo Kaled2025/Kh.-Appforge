@@ -3,6 +3,7 @@
   "description": "تطبيق مهام لعيادة لتنظيم حجوزات ومواعيد المرضى ومتابعة الحالات اليومية",
   "template": "booking",
   "color": "#0E7C66",
-  "package": "com.appforge.appf80b53e0c8",
-  "version_name": "1.0"
+  "slug": "nasl_clinic_tasks",
+  "package": "com.kh.nasl_clinic_tasks",
+  "version_name": "1.1"
 }

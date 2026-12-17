@@ -48,7 +48,7 @@ def generate_dart(spec, log):
         f"{spec['description'] or spec['app_name']}. App name: {spec['app_name']}. "
         f"Primary color {spec['color']}. Arabic RTL UI. Features: add/edit/delete items, "
         "toggle done state, search, persist with shared_preferences package only. "
-        "No dart:io, no network. Show version 1.0 on the home screen. "
+        f"No dart:io, no network. Show version {spec['version_name']} on the home screen. "
         "Reply with Dart code only, no markdown fences."
     )
     body = json.dumps({

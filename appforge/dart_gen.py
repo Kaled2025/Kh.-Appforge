@@ -139,7 +139,7 @@ class _HomePageState extends State<HomePage> {
         padding: const EdgeInsets.all(16),
         children: [
           if (description.isNotEmpty) Text(description),
-          const Text('الإصدار 1.0 • بُني بـ KH AppForge (Flutter)',
+          const Text('الإصدار __VERSION__ • بُني بـ KH AppForge (Flutter)',
               style: TextStyle(color: Colors.grey, fontSize: 12)),
           const SizedBox(height: 12),
           Text(summary,
@@ -244,6 +244,7 @@ def dart_source(spec):
         "__ADD_LABEL__": json.dumps(spec["add_label"], ensure_ascii=False),
         "__SUMMARY_LABEL__": json.dumps(spec["summary_label"], ensure_ascii=False),
         "__NUMERIC__": "true" if spec["numeric"] else "false",
+        "__VERSION__": spec["version_name"],
         "__SEEDS__": json.dumps(spec["seeds"], ensure_ascii=False),
     }
     src = DART_TEMPLATE

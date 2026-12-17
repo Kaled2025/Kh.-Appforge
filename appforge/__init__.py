@@ -1,1 +1,1 @@
-"""KH AppForge v1.0 — AI app factory: description -> real signed APK."""
+"""KH AppForge v1.1 — AI app factory: description -> real signed APK."""

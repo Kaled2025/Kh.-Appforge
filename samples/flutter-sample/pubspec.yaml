@@ -1,7 +1,7 @@
-name: appforge_app
+name: nasl_clinic_tasks
 description: "تطبيق مهام لعيادة لتنظيم حجوزات ومواعيد المرضى ومتابعة الحالات اليومية"
 publish_to: "none"
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ">=3.3.0 <4.0.0"

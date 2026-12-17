@@ -119,7 +119,7 @@ public class MainActivity extends Activity {
         head.setPadding(dp(18), dp(18), dp(18), dp(18));
         head.addView(tv(APP_NAME, 24, 0xFFFFFFFF, true));
         if (DESCRIPTION.length() > 0) head.addView(tv(DESCRIPTION, 14, 0xFFE8F2EF, false));
-        head.addView(tv("الإصدار 1.0 • بُني بـ KH AppForge", 12, 0xFFD6E8E2, false));
+        head.addView(tv("الإصدار __VERSION__ • بُني بـ KH AppForge", 12, 0xFFD6E8E2, false));
         root.addView(head);
 
         summary = tv("", 15, primary, true);
@@ -252,7 +252,8 @@ def manifest_xml(spec):
     return f'''<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="{spec['package']}">
-    <application android:label="{label}" android:supportsRtl="true"
+    <application android:label="{label}" android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher" android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden">
@@ -281,6 +282,7 @@ def java_source(spec):
         "__ADD_LABEL__": java_escape(spec["add_label"]),
         "__SUMMARY_LABEL__": java_escape(spec["summary_label"]),
         "__NUMERIC__": "true" if spec["numeric"] else "false",
+        "__VERSION__": spec["version_name"],
         "__SEEDS__": java_escape(seeds_json),
     }
     for k, v in repl.items():

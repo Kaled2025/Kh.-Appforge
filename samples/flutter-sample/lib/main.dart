@@ -131,7 +131,7 @@ class _HomePageState extends State<HomePage> {
         padding: const EdgeInsets.all(16),
         children: [
           if (description.isNotEmpty) Text(description),
-          const Text('الإصدار 1.0 • بُني بـ KH AppForge (Flutter)',
+          const Text('الإصدار 1.1 • بُني بـ KH AppForge (Flutter)',
               style: TextStyle(color: Colors.grey, fontSize: 12)),
           const SizedBox(height: 12),
           Text(summary,
