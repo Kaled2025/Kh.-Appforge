@@ -1,0 +1,15 @@
+# Secrets and signing material — never commit
+signing/
+*.keystore
+*.jks
+.env
+keys.env
+
+# Runtime data and build outputs
+data/
+__pycache__/
+*.pyc
+client/build/
+samples/*.apk
+samples/flutter-sample/_build_app/
+samples/flutter-sample/*.apk

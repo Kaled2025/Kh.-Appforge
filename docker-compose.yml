@@ -1,0 +1,29 @@
+# KH AppForge v1.0 — server deployment.
+#   docker compose up -d --build
+# Then open http://<server>:8765
+# Requirements: 4+ GB RAM (8 GB recommended for Flutter builds),
+# 20+ GB free disk (Flutter + Gradle caches), 2+ vCPU.
+services:
+  appforge:
+    build: .
+    ports:
+      - "8765:8765"
+    environment:
+      # Optional AI code generation (OpenAI-compatible). Leave empty for
+      # honest "smart templates" mode. Never commit a real key here.
+      APPFORGE_AI_KEY: "${APPFORGE_AI_KEY:-}"
+      APPFORGE_AI_BASE: "${APPFORGE_AI_BASE:-https://api.openai.com/v1}"
+      APPFORGE_AI_MODEL: "${APPFORGE_AI_MODEL:-gpt-4o-mini}"
+      # Signing keystore password — set a real one in production.
+      APPFORGE_KS_PASS: "${APPFORGE_KS_PASS:-}"
+    volumes:
+      - ./data:/app/data
+      - ./signing:/app/signing
+      - flutter-cache:/root/.pub-cache
+      - gradle-cache:/root/.gradle
+    mem_limit: 6g
+    restart: unless-stopped
+
+volumes:
+  flutter-cache:
+  gradle-cache:

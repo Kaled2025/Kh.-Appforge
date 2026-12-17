@@ -1,0 +1,8 @@
+{
+  "app_name": "مهام عيادة نسل",
+  "description": "تطبيق مهام لعيادة لتنظيم حجوزات ومواعيد المرضى ومتابعة الحالات اليومية",
+  "template": "booking",
+  "color": "#0E7C66",
+  "package": "com.appforge.appf80b53e0c8",
+  "version_name": "1.0"
+}
